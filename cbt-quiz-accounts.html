@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 CCC Ogudu Expressway Cathedral Bible Quiz (Questions)</title>
+<style>
+  :root {
+    --navy: #12345a;
+    --blue: #1769aa;
+    --light: #f3f6fa;
+    --border: #d8e0ea;
+    --text: #202b38;
+    --muted: #64748b;
+    --red: #b42318;
+    --amber: #fff8e6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--light); color: var(--text); }
+  header { background: var(--navy); color: #fff; padding: 22px 18px; text-align: center; }
+  header h1 { margin: 0 0 7px; font-size: 28px; }
+  header p { margin: 0; color: #e2eaf4; }
+  .page { width: min(1180px, 94%); margin: 24px auto; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    background: #fff; padding: 16px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 18px; }
+  .toolbar label { font-weight: 700; }
+  select { margin-left: 8px; padding: 10px; border: 1px solid #b9c7d8; border-radius: 7px; font-size: 15px; background: #fff; }
+  .toolbar-right { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  #timer { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--navy); }
+  #timer.low { color: var(--red); }
+
+  .layout { display: grid; grid-template-columns: 290px 1fr; gap: 18px; align-items: start; }
+  .panel { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .panel-heading { margin: 0; padding: 15px 17px; color: #fff; background: var(--blue); font-size: 17px; }
+
+  .question-grid { padding: 15px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-height: 520px; overflow-y: auto; }
+  .question-link { display: flex; align-items: center; justify-content: center; min-height: 39px; text-decoration: none;
+    border: 1px solid #cbd5e1; border-radius: 6px; color: var(--navy); font-weight: 700; background: #f8fafc; position: relative; }
+  .question-link:hover, .question-link:focus-visible { outline: 2px solid #7db8ef; background: #e8f2ff; }
+  .question-link.visited { background: #e6eef7; }
+  .question-link.flagged::after { content: ""; position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: #e08a00; }
+  .question-link.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 13px; padding: 0 15px 15px; }
+  .legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; border: 1px solid #cbd5e1; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: #f8fafc; }
+  .legend .current::before { background: var(--blue); border-color: var(--blue); }
+  .legend .done::before { background: #e6eef7; }
+  .legend .flag::before { background: #e08a00; border-color: #e08a00; border-radius: 50%; }
+  .side-actions { padding: 0 15px 15px; }
+
+  .question-content { padding: 22px; }
+  .question-meta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+  .question-text { font-size: 75px; font-weight: 700; line-height: 1.0; min-height: 140px; margin: 0 0 20px; }
+  .notice { background: var(--amber); border: 1px solid #f2d58b; color: #694f00; border-radius: 8px; padding: 12px 14px; line-height: 1.2; margin-bottom: 20px; }
+
+  .controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; border-top: 1px solid var(--border); padding-top: 18px; }
+  button { border: 0; border-radius: 7px; padding: 11px 17px; font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
+  button:focus-visible { outline: 3px solid #7db8ef; outline-offset: 1px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .secondary { background: #e5ebf2; color: #23364a; }
+  .primary { background: var(--blue); color: #fff; }
+  .flag-btn.on { background: #fde7b8; color: #5c3b00; }
+
+  dialog { border: 0; border-radius: 14px; padding: 0; width: min(560px, 94vw); box-shadow: 0 20px 60px rgba(10, 25, 45, .35); color: var(--text); }
+  dialog::backdrop { background: rgba(10, 25, 45, .55); }
+  .dlg-head { background: var(--navy); color: #fff; padding: 15px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .dlg-head h3 { margin: 0; font-size: 18px; }
+  .dlg-close { background: transparent; color: #fff; font-size: 22px; padding: 2px 10px; line-height: 1; }
+  .dlg-body { padding: 18px; max-height: 65vh; overflow-y: auto; line-height: 1.5; }
+  .dlg-foot { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+  .jump-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .jump-list a { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; color: var(--navy); }
+  .jump-list a:hover, .jump-list a:focus-visible { background: #e8f2ff; border-color: #7db8ef; outline: none; }
+  .jump-list .num { font-weight: 700; min-width: 34px; }
+  .jump-list .snippet { color: var(--text); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .jump-filter { width: 100%; padding: 10px; border: 1px solid #b9c7d8; border-radius: 7px; font-size: 15px; margin-bottom: 12px; }
+  .muted { color: var(--muted); }
+  [hidden] { display: none !important; }
+  .danger { background: var(--red); color: #fff; }
+  #auth { min-height: 70vh; display: grid; place-items: center; padding: 20px; }
+  .auth-card { width: min(440px, 100%); background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .tabs { display: flex; }
+  .tabs button { flex: 1; border-radius: 0; background: #e5ebf2; color: #23364a; }
+  .tabs button.on { background: var(--blue); color: #fff; }
+  .auth-card form { padding: 20px; display: grid; gap: 12px; }
+  .auth-card input, .adm-field { width: 100%; padding: 10px; border: 1px solid #b9c7d8; border-radius: 7px; font: inherit; }
+  .msg { min-height: 20px; color: var(--red); font-size: 14px; }
+  .msg.ok { color: #18794e; }
+  #userbar { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 10px; flex-wrap: wrap; font-size: 14px; }
+  #userbar button { padding: 6px 12px; font-size: 13px; }
+  #answerBox { background: #e6f4ec; border: 1px solid #18794e; border-radius: 8px; padding: 12px 14px; margin-bottom: 20px; font-size: 28px; line-height: 1.3; }
+  .adm-grid { display: grid; gap: 8px; }
+  .adm-grid label { font-weight: 700; font-size: 14px; }
+  .adm-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  #questionTimer { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--navy); }
+  #questionTimer.low { color: var(--red); }
+
+  footer { text-align: center; color: var(--muted); padding: 22px 10px 30px; font-size: 13px; }
+
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    .question-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); max-height: 260px; }
+    header h1 { font-size: 21px; }
+    .question-content { padding: 17px; }
+  }
+  @media (max-width: 420px) {
+    .question-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    select { margin: 8px 0 0; width: 100%; }
+    .question-text { font-size: 50px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>2026 CCC OGUDU EXPRESSWAY CATHEDRAL BIBLE QUIZ</h1>
+    <p>Judges 1-15 • Acts of the Apostles 1-15 • Constitution • Order of Services • Hymns</p>
+    <div id="userbar" hidden>
+      <span id="whoami"></span>
+      <button type="button" class="secondary" id="adminBtn" hidden>Admin panel</button>
+      <button type="button" class="secondary" id="logoutBtn">Log out</button>
+    </div>
+  </header>
+
+  <section id="auth">
+    <div class="auth-card">
+      <div class="tabs">
+        <button type="button" class="on" data-tab="login">Log in</button>
+        <button type="button" data-tab="signup">Create account</button>
+        <button type="button" data-tab="admin">Admin</button>
+      </div>
+      <form id="loginForm" data-pane="login">
+        <input id="liUser" placeholder="Username" autocomplete="username" required>
+        <input id="liPass" type="password" placeholder="Password" autocomplete="current-password" required>
+        <button class="primary">Log in</button><div class="msg"></div>
+      </form>
+      <form id="signupForm" data-pane="signup" hidden>
+        <input id="suName" placeholder="Full name" required>
+        <input id="suUser" placeholder="Choose a username" autocomplete="username" required>
+        <input id="suPass" type="password" placeholder="Password (min. 6 characters)" autocomplete="new-password" required>
+        <input id="suPass2" type="password" placeholder="Confirm password" autocomplete="new-password" required>
+        <button class="primary">Create account</button><div class="msg"></div>
+      </form>
+      <form id="adminForm" data-pane="admin" hidden>
+        <input id="adPass" type="password" placeholder="Admin passcode" autocomplete="off" required>
+        <button class="primary">Enter as admin</button><div class="msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <main class="page" id="app" hidden>
+    <section class="toolbar">
+      <div>
+        <label for="subjectSelect">Select syllabus:</label>
+        <select id="subjectSelect"></select>
+      </div>
+      <div class="toolbar-right">
+        <strong id="progressText">Question 1 of 50</strong>
+        <span id="timer"></span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="panel">
+        <h2 class="panel-heading">Question navigation</h2>
+        <nav id="questionGrid" class="question-grid" aria-label="Question links"></nav>
+        <div class="legend">
+          <span class="current">Current</span>
+          <span class="done">Visited</span>
+          <span class="flag">Flagged</span>
+          <span>Not visited</span>
+        </div>
+        <div class="side-actions">
+          <button type="button" class="secondary" id="openJumpBtn" style="width:100%">Jump to a question…</button>
+        </div>
+      </aside>
+
+      <section class="panel">
+        <h2 class="panel-heading" id="subjectHeading"></h2>
+        <div class="question-content">
+          <div class="question-meta">
+            <span id="questionLabel">Question 1</span>
+            <span id="questionTimer" role="timer" aria-live="off"></span>
+            <span id="modeLabel">Practice mode</span>
+          </div>
+
+          <p id="questionText" class="question-text"></p>
+          <div id="answerBox" hidden></div>
+          <div class="notice" id="placeholderNotice" hidden></div>
+
+          <div class="controls">
+            <button type="button" class="secondary" id="previousBtn">← Previous</button>
+            <button type="button" class="secondary" id="returnBtn">Return</button>
+            <button type="button" class="secondary" id="previewBtn">Preview answer</button>
+            <button type="button" class="secondary" id="editBtn" hidden>Edit question</button>
+            <button type="button" class="secondary flag-btn" id="flagBtn">Flag</button>
+            <button type="button" class="primary" id="nextBtn">Next →</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="jumpDialog" aria-labelledby="jumpTitle">
+    <div class="dlg-head">
+      <h3 id="jumpTitle">Jump to a question</h3>
+      <button type="button" class="dlg-close" data-close aria-label="Close">×</button>
+    </div>
+    <div class="dlg-body">
+      <input type="search" id="jumpFilter" class="jump-filter" placeholder="Search by number or words in the question">
+      <ul class="jump-list" id="jumpList"></ul>
+    </div>
+  </dialog>
+
+  <dialog id="adminDialog" aria-labelledby="admTitle">
+    <div class="dlg-head">
+      <h3 id="admTitle">Admin panel</h3>
+      <button type="button" class="dlg-close" data-close aria-label="Close">×</button>
+    </div>
+    <div class="dlg-body adm-grid">
+      <label for="admSubject">Syllabus</label><select id="admSubject" class="adm-field" style="margin:0"></select>
+      <label for="admNumber">Question number</label><select id="admNumber" class="adm-field" style="margin:0"></select>
+      <label for="admQ">Question</label><textarea id="admQ" class="adm-field" rows="3"></textarea>
+      <label for="admA">Answer (shown by Preview answer)</label><textarea id="admA" class="adm-field" rows="2"></textarea>
+      <div class="msg" id="admMsg"></div>
+      <label><input type="checkbox" id="admPreview"> Let users use Preview answer</label>
+      <label for="admUser">Accounts</label>
+      <div class="adm-row"><select id="admUser" class="adm-field" style="flex:1;margin:0"></select>
+        <button type="button" class="secondary" id="admResetPw">Reset password</button>
+        <button type="button" class="danger" id="admDelUser">Delete account</button></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="danger" id="admDelete">Delete question</button>
+      <button type="button" class="primary" id="admSave">Save (add / update)</button>
+    </div>
+  </dialog>
+
+  <dialog id="timeDialog" aria-labelledby="timeTitle">
+    <div class="dlg-head">
+      <h3 id="timeTitle">Time is up</h3>
+      <button type="button" class="dlg-close" data-close aria-label="Close">×</button>
+    </div>
+    <div class="dlg-body">The time for this test has ended.</div>
+    <div class="dlg-foot"><button type="button" class="primary" data-close>OK</button></div>
+  </dialog>
+
+  <footer>&copy; 2026 CCC Ogudu Expressway Cathedral • Bible Quiz • Works offline</footer>
+
+<script>
+/* =====================================================================
+   QUESTION BANK  (edit this section only)
+   Format:  number: "Question text",
+   These are the STARTER questions. Once the page is used, questions are managed in the Admin panel
+   (saved in the browser), which takes priority over this list.
+   ===================================================================== */
+/* Number of question slots per syllabus */
+const SUBJECT_TOTALS = {
+  "Judges 1-15": 50,
+  "Acts of the Apostles 1-15": 60,
+  "Constitution": 50,
+  "Order of Services": 40,
+  "Hymns": 40
+};
+const totalOf = s => SUBJECT_TOTALS[s] || 50;
+/* Passcode for admin access. CHANGE THIS before use. */
+const ADMIN_PASSCODE = "CCC-ADMIN-2026";
+/* Answers for the starter questions (admins can edit all of this in the Admin panel) */
+const DEFAULT_ANSWERS = {
+  "Judges 1-15": { 1: "Judah", 2: "Old Testament", 3: "Deborah", 4: "300 men", 5: "Samson" },
+  "Acts of the Apostles 1-15": { 1: "Luke", 2: "The Day of Pentecost", 3: "Matthias" }
+};
+const QUESTION_SECONDS = 60;    // time allowed for each question. 0 = no per-question limit.
+const TIME_LIMIT_MINUTES = 0;   // 0 = no countdown. e.g. 30 = 30-minute test.
+
+const questionBank = {
+  "Judges 1-15": {
+    1: "Which tribe was first told by God to go up and fight the Canaanites after Joshua died?",
+    2: "In which testament is the Book of Judges found?",
+    3: "Who was the only woman judge of Israel recorded in the Book of Judges?",
+    4: "How many men did God allow Gideon to keep for the battle against Midian?",
+    5: "Which judge was a Nazirite from birth?",
+    6: "YO!What is good?",
+    7: "rrrrrrrrr?"
+  },
+  "Acts of the Apostles 1-15": {
+    1: "Who is traditionally regarded as the author of the Acts of the Apostles?",
+    2: "On which day did the Holy Spirit come upon the disciples in Jerusalem (Acts 2)?",
+    3: "Who was chosen by lot to replace Judas Iscariot among the Twelve?"
+  },
+  "Constitution": {
+    1: "SAMPLE – replace with a question from the CCC Constitution."
+  },
+  "Order of Services": {
+    1: "SAMPLE – replace with a question on the Order of Services."
+  },
+  "Hymns": {
+    1: "What is the first hymn in CCC?",
+    2: "Recite Hymn 300."
+  }
+};
+
+/* =====================================================================
+   APP LOGIC
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const subjects = Object.keys(questionBank);
+
+const state = { subject: subjects[0], number: null, visited: {}, flagged: {}, timerId: null };
+subjects.forEach(s => { state.visited[s] = new Set(); state.flagged[s] = new Set(); });
+
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const subjectFromSlug = sl => subjects.find(s => slug(s) === sl);
+
+/* ---------- Local storage helpers (data stays in this browser) ---------- */
+const store = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+};
+const session = {
+  get: () => { try { return JSON.parse(sessionStorage.getItem("cbt.session")); } catch (e) { return null; } },
+  set: v => sessionStorage.setItem("cbt.session", JSON.stringify(v)),
+  clear: () => sessionStorage.removeItem("cbt.session")
+};
+const isAdmin = () => { const x = session.get(); return !!x && x.role === "admin"; };
+const cfg = store.get("cbt.cfg", { preview: true });
+
+/* SHA-256 written out so it also works when the page is not on https/localhost */
+function sha256(msg) {
+  const rr = (v, a) => (v >>> a) | (v << (32 - a));
+  const H = [], K = [];
+  for (let p = 2; K.length < 64; p++) {
+    let prime = true;
+    for (let d = 2; d * d <= p; d++) if (p % d === 0) { prime = false; break; }
+    if (!prime) continue;
+    if (H.length < 8) H.push((Math.sqrt(p) - Math.floor(Math.sqrt(p))) * 4294967296 | 0);
+    K.push((Math.cbrt(p) - Math.floor(Math.cbrt(p))) * 4294967296 | 0);
+  }
+  const b = Array.from(new TextEncoder().encode(msg)), bits = b.length * 8;
+  b.push(0x80);
+  while (b.length % 64 !== 56) b.push(0);
+  for (let i = 7; i >= 0; i--) b.push(i > 3 ? 0 : (bits >>> (i * 8)) & 255);
+  for (let o = 0; o < b.length; o += 64) {
+    const w = [];
+    for (let i = 0; i < 16; i++) w[i] = (b[o + 4 * i] << 24) | (b[o + 4 * i + 1] << 16) | (b[o + 4 * i + 2] << 8) | b[o + 4 * i + 3];
+    for (let i = 16; i < 64; i++) {
+      const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let [a, bb, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    [a, bb, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
+}
+const newSalt = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), x => x.toString(16).padStart(2, "0")).join("");
+const hashPw = (pw, salt) => { let h = salt + ":" + pw; for (let i = 0; i < 2000; i++) h = sha256(h + salt); return h; };
+
+/* ---------- Question bank: saved copy in this browser wins over the starter list ---------- */
+const bank = (() => {
+  const saved = store.get("cbt.bank", null);
+  if (saved) return saved;
+  const b = {};
+  for (const sub in questionBank) {
+    b[sub] = {};
+    for (const n in questionBank[sub]) b[sub][n] = { q: questionBank[sub][n], a: (DEFAULT_ANSWERS[sub] || {})[n] || "" };
+  }
+  return b;
+})();
+const saveBank = () => store.set("cbt.bank", bank);
+const getQ = (s, n) => (bank[s] && bank[s][n]) || null;
+
+/* Deep links look like  #judges-1-15/4  */
+const linkFor = (subject, number) => "#" + slug(subject) + "/" + number;
+
+function readHash() {
+  const m = location.hash.replace(/^#/, "").split("/");
+  const s = subjectFromSlug(m[0]);
+  const n = parseInt(m[1], 10);
+  if (!s) return false;
+  state.subject = s;
+  state.number = (n >= 1 && n <= totalOf(s)) ? n : null;
+  return true;
+}
+
+function go(subject, number) {
+  state.subject = subject;
+  state.number = number === null ? null : Math.min(Math.max(number, 1), totalOf(subject));
+  history.replaceState(null, "", state.number === null ? "#" + slug(subject) : linkFor(subject, state.number));
+  render();
+}
+
+function buildGrid() {
+  const grid = $("questionGrid");
+  grid.innerHTML = "";
+  for (let n = 1; n <= totalOf(state.subject); n++) {
+    const a = document.createElement("a");
+    a.className = "question-link";
+    a.textContent = n;
+    a.dataset.n = n;
+    a.setAttribute("aria-label", "Go to question " + n);
+    grid.appendChild(a);
+  }
+}
+
+function render() {
+  const { subject, number } = state;
+  if ($("questionGrid").children.length !== totalOf(subject)) buildGrid();
+  const none = number === null;
+  if (!none) state.visited[subject].add(number);
+  const q = none ? null : getQ(subject, number);
+
+  $("subjectSelect").value = subject;
+  $("subjectHeading").textContent = subject;
+  $("questionLabel").textContent = none ? "No question selected" : "Question " + number;
+  $("progressText").textContent = none ? totalOf(subject) + " questions" : "Question " + number + " of " + totalOf(subject);
+  $("modeLabel").textContent = TIME_LIMIT_MINUTES ? "Timed test" : "Practice mode";
+  $("questionText").classList.toggle("muted", none);
+
+  const notice = $("placeholderNotice");
+  if (none) {
+    $("questionText").textContent = "Click a question number in the navigation panel to see the question.";
+    notice.hidden = true;
+  } else if (q) {
+    $("questionText").textContent = q.q;
+    notice.hidden = true;
+  } else {
+    $("questionText").textContent = "Question " + number + " has not been added yet.";
+    notice.hidden = false;
+    notice.textContent = isAdmin()
+      ? "No question yet. Click Edit question to add one."
+      : "This question has not been added yet.";
+  }
+
+  $("questionGrid").querySelectorAll(".question-link").forEach(a => {
+    const n = Number(a.dataset.n);
+    a.href = linkFor(subject, n);
+    a.classList.toggle("active", n === number);
+    a.classList.toggle("visited", state.visited[subject].has(n) && n !== number);
+    a.classList.toggle("flagged", state.flagged[subject].has(n));
+    if (n === number) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+
+  $("previousBtn").disabled = none || number === 1;
+  $("nextBtn").disabled = none || number === totalOf(subject);
+  $("flagBtn").disabled = none;
+  $("returnBtn").disabled = none;
+  $("previewBtn").disabled = none || !q || (!isAdmin() && !cfg.preview);
+  $("editBtn").hidden = !isAdmin();
+  $("editBtn").disabled = none;
+  if (none) { $("answerBox").hidden = true; $("previewBtn").textContent = "Preview answer"; }
+  const flagged = !none && state.flagged[subject].has(number);
+  $("flagBtn").textContent = flagged ? "Unflag" : "Flag";
+  $("flagBtn").classList.toggle("on", flagged);
+  syncQuestionTimer();
+}
+
+/* Jump dialog */
+function buildJumpList(filter) {
+  const f = (filter || "").trim().toLowerCase();
+  const list = $("jumpList");
+  list.innerHTML = "";
+  for (let n = 1; n <= totalOf(state.subject); n++) {
+    const text = (getQ(state.subject, n) || {}).q || "(not added yet)";
+    if (f && !(String(n) === f || text.toLowerCase().includes(f))) continue;
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = linkFor(state.subject, n);
+    a.innerHTML = '<span class="num">' + n + '</span><span class="snippet"></span>';
+    a.querySelector(".snippet").textContent = text;
+    a.addEventListener("click", e => { e.preventDefault(); $("jumpDialog").close(); go(state.subject, n); });
+    li.appendChild(a);
+    list.appendChild(li);
+  }
+  if (!list.children.length) list.innerHTML = '<li class="muted">No questions match your search.</li>';
+}
+
+function openJump() {
+  $("jumpFilter").value = "";
+  buildJumpList("");
+  $("jumpDialog").showModal();
+  $("jumpFilter").focus();
+}
+
+/* One-minute timer for each question.
+   It starts when a question is opened. When it reaches zero, the question is
+   hidden and the "Click a question number..." message is shown again. */
+let qTimerId = null;
+let timedKey = null;   // which question the running timer belongs to
+
+function stopQuestionTimer() {
+  clearInterval(qTimerId);
+  qTimerId = null;
+}
+
+function startQuestionTimer() {
+  const el = $("questionTimer");
+  stopQuestionTimer();
+  if (!QUESTION_SECONDS) { el.textContent = ""; return; }
+  let left = QUESTION_SECONDS;
+  const tick = () => {
+    const m = String(Math.floor(left / 60)).padStart(2, "0");
+    const s = String(left % 60).padStart(2, "0");
+    el.textContent = "Question time: " + m + ":" + s;
+    el.classList.toggle("low", left <= 10);
+    if (left <= 0) {
+      stopQuestionTimer();
+      timedKey = null;
+      go(state.subject, null);                 // back to the return message
+      el.textContent = "Time is up";
+      el.classList.add("low");
+      return;
+    }
+    left--;
+  };
+  tick();
+  qTimerId = setInterval(tick, 600);
+}
+
+/* Starts a fresh minute only when the question being shown has changed
+   (flagging a question does not restart the clock). */
+function syncQuestionTimer() {
+  const key = state.number === null ? null : state.subject + "/" + state.number;
+  if (key === timedKey) return;
+  timedKey = key;
+  $("answerBox").hidden = true;
+  $("previewBtn").textContent = "Preview answer";
+  if (key === null) {
+    stopQuestionTimer();
+    $("questionTimer").textContent = "";
+    $("questionTimer").classList.remove("low");
+  } else {
+    startQuestionTimer();
+  }
+}
+
+/* Optional countdown */
+function startTimer() {
+  const el = $("timer");
+  if (!TIME_LIMIT_MINUTES) { el.textContent = ""; return; }
+  let left = TIME_LIMIT_MINUTES * 60;
+  const tick = () => {
+    const m = String(Math.floor(left / 60)).padStart(2, "0");
+    const s = String(left % 60).padStart(2, "0");
+    el.textContent = "Time left: " + m + ":" + s;
+    el.classList.toggle("low", left <= 60);
+    if (left <= 0) { clearInterval(state.timerId); $("timeDialog").showModal(); return; }
+    left--;
+  };
+  tick();
+  state.timerId = setInterval(tick, 2000);
+}
+
+/* Events */
+$("subjectSelect").innerHTML = subjects.map(s => '<option value="' + s + '">' + s + "</option>").join("");
+$("subjectSelect").addEventListener("change", e => go(e.target.value, null));
+$("previousBtn").addEventListener("click", () => go(state.subject, state.number - 1));
+$("nextBtn").addEventListener("click", () => go(state.subject, state.number + 1));
+$("returnBtn").addEventListener("click", () => go(state.subject, null));
+$("flagBtn").addEventListener("click", () => {
+  if (state.number === null) return;
+  const set = state.flagged[state.subject];
+  set.has(state.number) ? set.delete(state.number) : set.add(state.number);
+  render();
+});
+$("questionGrid").addEventListener("click", e => {
+  const a = e.target.closest("a.question-link");
+  if (!a) return;
+  e.preventDefault();
+  go(state.subject, Number(a.dataset.n));
+});
+$("openJumpBtn").addEventListener("click", openJump);
+$("jumpFilter").addEventListener("input", e => buildJumpList(e.target.value));
+document.querySelectorAll("dialog [data-close]").forEach(btn =>
+  btn.addEventListener("click", () => btn.closest("dialog").close()));
+document.querySelectorAll("dialog").forEach(d =>
+  d.addEventListener("click", e => { if (e.target === d) d.close(); }));
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input") || document.querySelector("dialog[open]")) return;
+  if (state.number === null) return;
+  if (e.key === "ArrowRight") go(state.subject, state.number + 1);
+  if (e.key === "ArrowLeft") go(state.subject, state.number - 1);
+});
+window.addEventListener("hashchange", () => { if (session.get() && readHash()) render(); });
+
+/* ---------- Preview answer ---------- */
+$("previewBtn").addEventListener("click", () => {
+  const q = getQ(state.subject, state.number), box = $("answerBox");
+  if (!q) return;
+  if (!box.hidden) { box.hidden = true; $("previewBtn").textContent = "Preview answer"; return; }
+  box.textContent = q.a ? "Answer: " + q.a : "No answer has been added for this question yet.";
+  box.hidden = false;
+  $("previewBtn").textContent = "Hide answer";
+});
+
+/* ---------- Login, account creation, admin passcode ---------- */
+const say = (el, t, ok) => { el.textContent = t; el.classList.toggle("ok", !!ok); };
+
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("#auth form").forEach(f => { f.hidden = f.dataset.pane !== b.dataset.tab; f.querySelector(".msg").textContent = ""; });
+}));
+
+$("signupForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const msg = e.target.querySelector(".msg");
+  const name = $("suName").value.trim(), user = $("suUser").value.trim().toLowerCase();
+  const p1 = $("suPass").value, p2 = $("suPass2").value, users = store.get("cbt.users", []);
+  if (!/^[a-z0-9._-]{3,20}$/.test(user)) return say(msg, "Username: 3-20 letters, numbers, dot, dash or underscore.");
+  if (p1.length < 6) return say(msg, "Password must be at least 6 characters.");
+  if (p1 !== p2) return say(msg, "Passwords do not match.");
+  if (users.some(u => u.user === user)) return say(msg, "That username is already taken.");
+  const salt = newSalt();
+  users.push({ name, user, salt, hash: hashPw(p1, salt), created: new Date().toISOString() });
+  store.set("cbt.users", users);
+  session.set({ role: "user", user, name });
+  e.target.reset();
+  enterApp();
+});
+
+$("loginForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const msg = e.target.querySelector(".msg");
+  const user = $("liUser").value.trim().toLowerCase();
+  const u = store.get("cbt.users", []).find(x => x.user === user);
+  if (!u || hashPw($("liPass").value, u.salt) !== u.hash) return say(msg, "Incorrect username or password.");
+  session.set({ role: "user", user: u.user, name: u.name });
+  e.target.reset();
+  enterApp();
+});
+
+$("adminForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const msg = e.target.querySelector(".msg");
+  if ($("adPass").value !== ADMIN_PASSCODE) return say(msg, "Incorrect passcode.");
+  session.set({ role: "admin", user: "admin", name: "Administrator" });
+  e.target.reset();
+  enterApp();
+});
+
+$("logoutBtn").addEventListener("click", () => {
+  session.clear();
+  state.number = null;
+  history.replaceState(null, "", location.pathname + location.search);
+  enterApp();
+});
+
+function enterApp() {
+  const x = session.get();
+  $("auth").hidden = !!x;
+  $("app").hidden = !x;
+  $("userbar").hidden = !x;
+  if (!x) { stopQuestionTimer(); timedKey = null; $("questionTimer").textContent = ""; return; }
+  $("whoami").textContent = "Signed in as " + x.name + (x.role === "admin" ? " (Admin)" : "");
+  $("adminBtn").hidden = x.role !== "admin";
+  render();
+}
+
+/* ---------- Admin panel: add / update / delete questions, manage accounts ---------- */
+function fillAdmNumbers(sel) {
+  const s = $("admSubject").value;
+  let html = "";
+  for (let n = 1; n <= totalOf(s); n++) html += '<option value="' + n + '">' + n + (getQ(s, n) ? " ✓" : " (empty)") + "</option>";
+  $("admNumber").innerHTML = html;
+  $("admNumber").value = sel;
+  loadAdm();
+}
+function loadAdm() {
+  const q = getQ($("admSubject").value, +$("admNumber").value);
+  $("admQ").value = q ? q.q : "";
+  $("admA").value = q ? q.a : "";
+}
+function fillAdmUsers() {
+  const users = store.get("cbt.users", []);
+  $("admUser").innerHTML = users.length
+    ? users.map(u => '<option value="' + u.user + '">' + u.name + " (" + u.user + ")</option>").join("")
+    : '<option value="">No accounts yet</option>';
+}
+function openAdmin(subject, number) {
+  if (!isAdmin()) return;
+  $("admSubject").innerHTML = subjects.map(s => "<option>" + s + "</option>").join("");
+  $("admSubject").value = subject;
+  fillAdmNumbers(number || 1);
+  fillAdmUsers();
+  $("admPreview").checked = cfg.preview;
+  say($("admMsg"), "");
+  $("adminDialog").showModal();
+}
+function afterBankChange(s, n) {
+  fillAdmNumbers(n);
+  if (state.subject === s) { $("answerBox").hidden = true; render(); }
+}
+$("adminBtn").addEventListener("click", () => openAdmin(state.subject, state.number));
+$("editBtn").addEventListener("click", () => openAdmin(state.subject, state.number));
+$("admSubject").addEventListener("change", () => fillAdmNumbers(1));
+$("admNumber").addEventListener("change", loadAdm);
+$("admSave").addEventListener("click", () => {
+  if (!isAdmin()) return;
+  const s = $("admSubject").value, n = +$("admNumber").value;
+  const q = $("admQ").value.trim(), a = $("admA").value.trim();
+  if (!q) return say($("admMsg"), "Type the question first.");
+  const existed = !!getQ(s, n);
+  (bank[s] = bank[s] || {})[n] = { q, a };
+  saveBank();
+  afterBankChange(s, n);
+  say($("admMsg"), (existed ? "Updated" : "Added") + " question " + n + ".", true);
+});
+$("admDelete").addEventListener("click", () => {
+  if (!isAdmin()) return;
+  const s = $("admSubject").value, n = +$("admNumber").value;
+  if (!getQ(s, n)) return say($("admMsg"), "Question " + n + " is already empty.");
+  if (!confirm("Delete question " + n + " from " + s + "?")) return;
+  delete bank[s][n];
+  saveBank();
+  afterBankChange(s, n);
+  say($("admMsg"), "Deleted question " + n + ".", true);
+});
+$("admPreview").addEventListener("change", e => { cfg.preview = e.target.checked; store.set("cbt.cfg", cfg); render(); });
+$("admResetPw").addEventListener("click", () => {
+  const users = store.get("cbt.users", []), u = users.find(x => x.user === $("admUser").value);
+  if (!u) return;
+  const pw = prompt("New password for " + u.user + " (at least 6 characters):");
+  if (!pw || pw.length < 6) return say($("admMsg"), "Password not changed.");
+  u.salt = newSalt(); u.hash = hashPw(pw, u.salt);
+  store.set("cbt.users", users);
+  say($("admMsg"), "Password reset for " + u.user + ".", true);
+});
+$("admDelUser").addEventListener("click", () => {
+  const u = $("admUser").value;
+  if (!u || !confirm("Delete the account '" + u + "'?")) return;
+  store.set("cbt.users", store.get("cbt.users", []).filter(x => x.user !== u));
+  fillAdmUsers();
+  say($("admMsg"), "Account deleted.", true);
+});
+
+/* Start */
+readHash();
+startTimer();
+enterApp();
+</script>
+</body>
+</html>
